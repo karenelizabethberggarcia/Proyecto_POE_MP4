@@ -20,7 +20,9 @@ public class Mazo {
     public static final int TAMANO = 20;
     public static final int MAX_COPIAS = 2;
     public static final int MIN_POKEMON = 6;
-
+    public List<Carta> getCartas() {
+        return Collections.unmodifiableList(cartas);
+    }
     private final String nombre;
     private final List<Carta> cartas;
     private final List<Tipo> tiposEnergia;

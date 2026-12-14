@@ -1,0 +1,11 @@
+Pikachu desde archivo
+Pikachu;2
+Raichu;2
+Zapdos ex;2
+Squirtle;2
+Magikarp;2
+Charmander;2
+Poke Ball;2
+Pocion;2
+Investigacion del Profesor;2
+Turbo Velocidad;2

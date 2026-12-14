@@ -18,7 +18,7 @@ import modelo.juego.Partida;
 import modelo.juego.ReglaInvalidaException;
 import vista.DatosVista.Configuracion;
 import vista.VistaJuego;
-import modelo.cartas.CartaDesconocidaExcepcion;
+import modelo.cartas.CartaDesconocidaException;
 import modelo.juego.MazoInvalidoException;
 
 /*
@@ -60,7 +60,7 @@ public class ControladorJuego {
                 Configuracion configuracion = pedirConfiguracionValida();
                 try {
                     jugarPartida(configuracion);
-                } catch (MazoInvalidoException | CartaDesconocidaExcepcion e) {
+                } catch (MazoInvalidoException | CartaDesconocidaException e) {
                     vista.mostrarError("La partida termino por un error: " + e.getMessage());
                     continue;
                 }

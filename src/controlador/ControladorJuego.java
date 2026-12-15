@@ -28,6 +28,7 @@ import modelo.persistencia.RepositorioMazos;
 import modelo.persistencia.RepositorioPartidas;
 import vista.DatosVista.Configuracion;
 import vista.VistaJuego;
+import modelo.cartas.CartaDesconocidaException;
 
 /*
 Controlador.

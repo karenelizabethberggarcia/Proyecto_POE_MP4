@@ -46,7 +46,9 @@ final class ConstructorInfo {
 
         return new JugadorInfo(j.getNombre(), j.getPuntosPremio(), Partida.PUNTOS_PARA_GANAR,
                 j.getMazo().cantidad(), activo, banco, Campo.MAX_BANCO, mano,
-                j.getEnergiaZona() == null ? null : energia(j.getEnergiaZona()));
+                j.getEnergiaZona() == null ? null : energia(j.getEnergiaZona()),
+                j.cantidadDescarte(),
+                j.getUltimaDescartada() == null ? null : j.getUltimaDescartada().getNombre());
     }
 
     private static PokemonInfo pokemon(Pokemon p) {

@@ -163,6 +163,8 @@ public class VistaConsola implements VistaJuego {
             salida.println("Zona de energia: " + zona.simbolo() + " (disponible)");
         }
 
+        salida.println("Mazo: " + actual.cartasMazo() + " cartas   |   Descarte: " + actual.cartasDescarte()
+                + (actual.ultimaDescartada() == null ? "" : " (arriba: " + actual.ultimaDescartada() + ")"));
         salida.println("Tu mano (" + actual.mano().size() + " cartas):");
         for (int i = 0; i < actual.mano().size(); i++) {
             salida.println((i + 1) + ". " + actual.mano().get(i).nombre());

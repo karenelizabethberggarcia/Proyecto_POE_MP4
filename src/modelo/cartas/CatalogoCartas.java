@@ -1,79 +1,56 @@
 package modelo.cartas;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier; 
 
-/**
- * Crea las cartas de Genetic Apex que pide el enunciado.
- * Cada llamada crea una carta nueva, porque dos copias de Pikachu
- * tienen que tener su propia vida y sus propias energias.
- */
+
+ // Catalogo de cartas disponibles en el juego. Se puede crear una carta a partir de su nombre
 public class CatalogoCartas {
 
-    private static final String[] NOMBRES = {
-        "Pikachu", "Charmander", "Squirtle", "Jigglypuff", "Magikarp", "Snorlax",
-        "Mewtwo ex", "Zapdos ex", "Moltres ex", "Articuno ex",
-        "Raichu", "Charmeleon", "Charizard", "Wartortle", "Blastoise", "Wigglytuff", "Gyarados",
-        "Investigacion del Profesor", "Pocion", "Poke Ball", "Turbo Velocidad", "Misty"
-    };
+    private static final Map<String, Supplier<Carta>> FABRICAS = new LinkedHashMap<>();
 
-    /** Crea una carta nueva a partir de su nombre. */
-    public static Carta crear(String nombre) {
-        if (nombre.equals("Pikachu")) {
-            return pikachu();
-        } else if (nombre.equals("Charmander")) {
-            return charmander();
-        } else if (nombre.equals("Squirtle")) {
-            return squirtle();
-        } else if (nombre.equals("Jigglypuff")) {
-            return jigglypuff();
-        } else if (nombre.equals("Magikarp")) {
-            return magikarp();
-        } else if (nombre.equals("Snorlax")) {
-            return snorlax();
-        } else if (nombre.equals("Mewtwo ex")) {
-            return mewtwoEx();
-        } else if (nombre.equals("Zapdos ex")) {
-            return zapdosEx();
-        } else if (nombre.equals("Moltres ex")) {
-            return moltresEx();
-        } else if (nombre.equals("Articuno ex")) {
-            return articunoEx();
-        } else if (nombre.equals("Raichu")) {
-            return raichu();
-        } else if (nombre.equals("Charmeleon")) {
-            return charmeleon();
-        } else if (nombre.equals("Charizard")) {
-            return charizard();
-        } else if (nombre.equals("Wartortle")) {
-            return wartortle();
-        } else if (nombre.equals("Blastoise")) {
-            return blastoise();
-        } else if (nombre.equals("Wigglytuff")) {
-            return wigglytuff();
-        } else if (nombre.equals("Gyarados")) {
-            return gyarados();
-        } else if (nombre.equals("Investigacion del Profesor")) {
-            return new InvestigacionProfesor();
-        } else if (nombre.equals("Pocion")) {
-            return new Pocion();
-        } else if (nombre.equals("Poke Ball")) {
-            return new PokeBall();
-        } else if (nombre.equals("Turbo Velocidad")) {
-            return new TurboVelocidad();
-        } else if (nombre.equals("Misty")) {
-            return new Misty();
-        }
-        throw new IllegalArgumentException("No existe la carta: " + nombre);
+    static {
+        FABRICAS.put("Pikachu", CatalogoCartas::pikachu);
+        FABRICAS.put("Charmander", CatalogoCartas::charmander);
+        FABRICAS.put("Squirtle", CatalogoCartas::squirtle);
+        FABRICAS.put("Jigglypuff", CatalogoCartas::jigglypuff);
+        FABRICAS.put("Magikarp", CatalogoCartas::magikarp);
+        FABRICAS.put("Snorlax", CatalogoCartas::snorlax);
+        FABRICAS.put("Mewtwo ex", CatalogoCartas::mewtwoEx);
+        FABRICAS.put("Zapdos ex", CatalogoCartas::zapdosEx);
+        FABRICAS.put("Moltres ex", CatalogoCartas::moltresEx);
+        FABRICAS.put("Articuno ex", CatalogoCartas::articunoEx);
+        FABRICAS.put("Raichu", CatalogoCartas::raichu);
+        FABRICAS.put("Charmeleon", CatalogoCartas::charmeleon);
+        FABRICAS.put("Charizard", CatalogoCartas::charizard);
+        FABRICAS.put("Wartortle", CatalogoCartas::wartortle);
+        FABRICAS.put("Blastoise", CatalogoCartas::blastoise);
+        FABRICAS.put("Wigglytuff", CatalogoCartas::wigglytuff);
+        FABRICAS.put("Gyarados", CatalogoCartas::gyarados);
+        FABRICAS.put("Investigacion del Profesor", InvestigacionProfesor::new);
+        FABRICAS.put("Pocion", Pocion::new);
+        FABRICAS.put("Poke Ball", PokeBall::new);
+        FABRICAS.put("Turbo Velocidad", TurboVelocidad::new);
+        FABRICAS.put("Misty", Misty::new);
     }
+
+    // Crea una carta nueva a partir de su nombre. */
+    public static Carta crear(String nombre) {
+        Supplier<Carta> fabrica = FABRICAS.get(nombre);
+            if (fabrica == null) {
+                throw new CartaDesconocidaException("No existe la carta: " + nombre);
+        }
+        
+    return fabrica.get();   
+    
+}
 
     public static List<String> nombres() {
-        List<String> lista = new ArrayList<>();
-        for (String nombre : NOMBRES) {
-            lista.add(nombre);
-        }
-        return lista;
-    }
+        return new ArrayList<>(FABRICAS.keySet());
+}
 
     // ---------- Pokemon basicos ----------
 

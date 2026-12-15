@@ -20,7 +20,9 @@ public class Mazo {
     public static final int TAMANO = 20;
     public static final int MAX_COPIAS = 2;
     public static final int MIN_POKEMON = 6;
-
+    public List<Carta> getCartas() {
+        return Collections.unmodifiableList(cartas);
+    }
     private final String nombre;
     private final List<Carta> cartas;
     private final List<Tipo> tiposEnergia;
@@ -28,7 +30,7 @@ public class Mazo {
     public Mazo(String nombre, List<Carta> cartas) {
         List<String> errores = validar(cartas);
         if (!errores.isEmpty()) {
-            throw new IllegalArgumentException("Mazo invalido (" + nombre + "): " + String.join(" ", errores));
+            throw new MazoInvalidoException("Mazo invalido (" + nombre + "): " + String.join(" ", errores));
         }
         this.nombre = nombre;
         this.cartas = new ArrayList<>(cartas);

@@ -12,14 +12,17 @@ import modelo.cartas.Pregunta;
 import modelo.cartas.Tipo;
 import modelo.juego.Campo;
 import modelo.juego.Jugador;
+import modelo.juego.MazoInvalidoException;
 import modelo.juego.MazosPredefinidos;
 import modelo.juego.Partida;
 import modelo.juego.ReglaInvalidaException;
 import vista.DatosVista.Configuracion;
 import vista.VistaJuego;
+import modelo.cartas.CartaDesconocidaException;
+import modelo.juego.MazoInvalidoException;
 
 /*
-Controlador del patron MVC.
+Controlador.
 - Pide a la vista lo que el usuario quiere hacer (solo conoce la interfaz VistaJuego).
 - Valida la accion con las consultas del modelo y, si es valida, se la pasa al modelo.
 - Despues le pide a la vista que se redibuje con el nuevo estado.
@@ -48,19 +51,16 @@ public class ControladorJuego {
         }
     }
 
-    // ======================================================
-    //  Flujo general
-    // ======================================================
+    //  ---------------- Flujo general ----------------
 
-    /** Bucle principal del programa: configurar, jugar un duelo y repetir si quieren. */
+    // Bucle principal del programa: configurar, jugar un duelo y repetir si quieren. 
     public void iniciar() {
         try {
             while (true) {
                 Configuracion configuracion = pedirConfiguracionValida();
                 try {
                     jugarPartida(configuracion);
-                } catch (RuntimeException e) {
-                    e.printStackTrace();
+                } catch (MazoInvalidoException | CartaDesconocidaException e) {
                     vista.mostrarError("La partida termino por un error: " + e.getMessage());
                     continue;
                 }

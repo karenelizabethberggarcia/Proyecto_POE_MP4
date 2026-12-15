@@ -59,7 +59,12 @@ public class Jugador {
     }
 
     // ---------- Mano y mazo ----------
-
+    public List<Carta> getDescarte() {
+        return Collections.unmodifiableList(descarte);
+    }
+    public int getReduccionRetirada() {
+        return reduccionRetirada;
+    }
     public List<Carta> getMano() {
         return Collections.unmodifiableList(mano);
     }

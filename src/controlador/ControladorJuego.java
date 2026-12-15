@@ -1,5 +1,7 @@
 package controlador;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +22,7 @@ import vista.DatosVista.Configuracion;
 import vista.VistaJuego;
 import modelo.cartas.CartaDesconocidaException;
 import modelo.juego.MazoInvalidoException;
+import modelo.persistencia.RepositorioPartidas;
 
 /*
 Controlador.
@@ -30,6 +33,17 @@ Es el unico que modifica el modelo y funciona igual con cualquier vista.
 */
 public class ControladorJuego {
 
+    private static final Path RUTA_PARTIDA = Path.of("datos","partida","partida.txt");
+    
+    private void guardarPartida() {
+        try {
+            RepositorioPartidas.guardar(partida, RUTA_PARTIDA);
+            vista.mostrarMensaje("Partida guardada en " + RUTA_PARTIDA + ".");
+        } catch (IOException e) {
+            vista.mostrarError("No se pudo guardar la partida: " + e.getMessage());
+        }
+    }
+
     private static final String[] OPCIONES_TURNO = {
         "Adjuntar energia de zona",
         "Jugar carta de entrenador",
@@ -37,7 +51,8 @@ public class ControladorJuego {
         "Evolucionar Pokemon",
         "Retirar Pokemon activo",
         "Atacar",
-        "Pasar turno"
+        "Pasar turno",
+        "Guardar partida"
     };
 
     private final VistaJuego vista;
@@ -192,6 +207,9 @@ public class ControladorJuego {
                         break;
                     case 6:
                         turnoTerminado = true;
+                        break;
+                    case 7:
+                        guardarPartida();
                         break;
                     default:
                         vista.mostrarMensaje("Opcion no valida.");
@@ -359,9 +377,7 @@ public class ControladorJuego {
         return elegidas;
     }
 
-    // ======================================================
-    //  Combate
-    // ======================================================
+    // ------------------ Combate ------------------
 
     /** Devuelve true si el ataque se hizo (y por lo tanto el turno termina). */
     private boolean atacar() {
@@ -403,9 +419,7 @@ public class ControladorJuego {
         vista.mostrarMensaje(partida.promoverActivo(banco.get(eleccion)));
     }
 
-    // ======================================================
-    //  Ayudas
-    // ======================================================
+    // ----------------- Ayudas -----------------
 
     /** Si hay un motivo de rechazo lo muestra y devuelve false; si no hay, devuelve true. */
     private boolean permitido(String motivoDeRechazo) {

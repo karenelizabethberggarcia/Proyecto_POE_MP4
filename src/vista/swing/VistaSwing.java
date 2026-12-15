@@ -48,6 +48,15 @@ public class VistaSwing implements VistaJuego {
     //  ---------------- Metodos de la interfaz VistaJuego ---------------------
 
     @Override
+    public boolean preguntarContinuarPartida() {
+        String[] opciones = {"Nueva partida", "Continuar partida guardada"};
+        int eleccion = enHiloGrafico(() -> JOptionPane.showOptionDialog(
+                ventana, "Hay una partida guardada. ¿Que quieres hacer?", "Partida guardada",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[1]));
+        return eleccion == 1;
+    }
+
+    @Override
     public Configuracion pedirConfiguracion(List<String> nombresMazos, List<String> descripcionesMazos) {
         configuracion.clear();
         List<String> nombres = new ArrayList<>(nombresMazos);

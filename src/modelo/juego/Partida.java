@@ -93,6 +93,13 @@ public class Partida {
         }
     }
 
+    /** Para cargar partidas: fija el numero de turno y a quien le toca. */
+    public void restaurarTurno(int numeroTurno, boolean actualEsJugador1) {
+        this.numeroTurno = numeroTurno;
+        this.actual = actualEsJugador1 ? jugador1 : jugador2;
+        this.rival = actualEsJugador1 ? jugador2 : jugador1;
+    }
+
     /** Sortea quien empieza y lo deja como jugador actual. */
     public Jugador sortearPrimerJugador() {
         if (random.nextBoolean()) {

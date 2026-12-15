@@ -1,0 +1,33 @@
+POKEMON_TCG_PARTIDA v1
+turno=15
+actual=1
+[JUGADOR1]
+nombre=Entrenador 1
+mazoNombre=Mazo Mewtwo
+tiposEnergia=PSIQUICO,ELECTRICO,FUEGO
+puntosPremio=0
+energiaZona=
+turnosJugados=8
+soporteJugado=false
+haRetirado=false
+reduccionRetirada=0
+mazo=Investigacion del Profesor,Turbo Velocidad,Turbo Velocidad,Wigglytuff,Charmander,Pikachu,Pocion
+mano=Pocion,Investigacion del Profesor,Zapdos ex,Poke Ball,Mewtwo ex,Jigglypuff,Raichu,Poke Ball,Raichu
+descarte=Pikachu
+activo=Zapdos ex|100|ELECTRICO|0|
+banco=Charmander|60|PSIQUICO,FUEGO|0|;Mewtwo ex|150|PSIQUICO,PSIQUICO|11|
+[JUGADOR2]
+nombre=Entrenador 2
+mazoNombre=Mazo Pikachu
+tiposEnergia=ELECTRICO,AGUA
+puntosPremio=1
+energiaZona=
+turnosJugados=7
+soporteJugado=false
+haRetirado=false
+reduccionRetirada=0
+mazo=Pocion,Investigacion del Profesor,Pikachu,Pocion,Poke Ball,Misty
+mano=Squirtle,Misty,Zapdos ex,Poke Ball,Raichu
+descarte=Investigacion del Profesor,Raichu,Pikachu,Turbo Velocidad,Magikarp,Turbo Velocidad
+activo=Zapdos ex|130|ELECTRICO,ELECTRICO|0|
+banco=Magikarp|30|AGUA,AGUA,AGUA|0|;Squirtle|20|AGUA|0|

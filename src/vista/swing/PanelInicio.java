@@ -49,15 +49,15 @@ public class PanelInicio extends JPanel {
     /** Llena los combos con los mazos que entrega el controlador (solo la primera vez). */
     public void cargarMazos(List<String> nombres, List<String> descripciones) {
         this.descripciones = new ArrayList<>(descripciones);
-        if (comboMazo1.getItemCount() == 0) {
-            for (String nombre : nombres) {
-                comboMazo1.addItem(nombre);
-                comboMazo2.addItem(nombre);
-            }
-            // para que no empiecen los dos con el mismo mazo
-            if (nombres.size() > 1) {
-                comboMazo2.setSelectedIndex(1);
-            }
+        comboMazo1.removeAllItems();
+        comboMazo2.removeAllItems();
+        for (String nombre : nombres) {
+            comboMazo1.addItem(nombre);
+            comboMazo2.addItem(nombre);
+        }
+        // para que no empiecen los dos con el mismo mazo
+        if (nombres.size() > 1) {
+            comboMazo2.setSelectedIndex(1);
         }
         mostrarDescripcion(comboMazo1, descripcionMazo1);
         mostrarDescripcion(comboMazo2, descripcionMazo2);

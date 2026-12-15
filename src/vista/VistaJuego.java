@@ -10,6 +10,10 @@ public interface VistaJuego {
 
     void mostrarTablero(TableroInfo tablero);
 
+        /** Hay una partida guardada: true si el usuario quiere continuarla. */
+    boolean preguntarContinuarPartida();
+
+
     void mostrarMensaje(String mensaje);
 
     void mostrarError(String mensaje);

@@ -69,6 +69,22 @@ public class Jugador {
         return Collections.unmodifiableList(mano);
     }
 
+        /** Para cargar partidas: deja al jugador como estaba al guardar. */
+    public void restaurarEstado(int puntosPremio, Tipo energiaZona, int turnosJugados,
+            boolean soporteJugado, boolean haRetirado, int reduccionRetirada,
+            List<Carta> mano, List<Carta> descarte) {
+        this.puntosPremio = puntosPremio;
+        this.energiaZona = energiaZona;
+        this.turnosJugados = turnosJugados;
+        this.soporteJugado = soporteJugado;
+        this.haRetirado = haRetirado;
+        this.reduccionRetirada = reduccionRetirada;
+        this.mano.clear();
+        this.mano.addAll(mano);
+        this.descarte.clear();
+        this.descarte.addAll(descarte);
+    }
+
     public void agregarAMano(Carta carta) {
         mano.add(carta);
     }

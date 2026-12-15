@@ -116,6 +116,12 @@ public class VistaConsola implements VistaJuego {
     }
 
     @Override
+    public boolean preguntarContinuarPartida() {
+        List<String> opciones = List.of("Nueva partida", "Continuar partida guardada");
+        return elegirOpcion("Hay una partida guardada. ¿Que quieres hacer?", opciones) == 1;
+    }
+
+    @Override
     public void cerrar() {
         salida.println("Hasta la proxima!");
     }

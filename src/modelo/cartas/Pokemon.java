@@ -55,7 +55,16 @@ public abstract class Pokemon extends Carta {
     public void guardarColocacion(int turno){
         turnoColocacion = turno;
     }
-
+    
+    // Para cargar partidas: deja al Pokemon en el estado que tenia cuando se guardo.
+    public void restaurarEstado(int ps, List<Tipo> energiasGuardadas, int turno, List<Pokemon> etapas) {
+        this.psActuales = ps;
+        this.energias.clear();
+        this.energias.addAll(energiasGuardadas);
+        this.turnoColocacion = turno;
+        this.etapasAnteriores.clear();
+        this.etapasAnteriores.addAll(etapas);
+    }
     public Tipo getTipo() {
         return tipo;
     }

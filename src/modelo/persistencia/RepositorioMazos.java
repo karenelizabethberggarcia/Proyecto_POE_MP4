@@ -1,5 +1,17 @@
 package modelo.persistencia;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+import modelo.cartas.CartaDesconocidaException;
+import modelo.cartas.CatalogoCartas;
+import modelo.juego.ArchivoCorruptoException;
+import modelo.juego.Campo;
+import modelo.juego.Jugador;
+import modelo.juego.Mazo;
+import modelo.juego.Partida;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -68,4 +80,5 @@ public class RepositorioMazos {
         }
         return new Mazo(nombre, cartas);
     }
+
 }

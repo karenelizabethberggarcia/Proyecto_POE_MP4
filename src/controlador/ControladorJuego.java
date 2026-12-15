@@ -1,25 +1,33 @@
 package controlador;
 
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import modelo.cartas.Ataque;
 import modelo.cartas.Carta;
+import modelo.cartas.CartaDesconocidaException;
 import modelo.cartas.Entrenador;
 import modelo.cartas.Pokemon;
 import modelo.cartas.PokemonEvolucion;
 import modelo.cartas.Pregunta;
 import modelo.cartas.Tipo;
+import modelo.juego.ArchivoCorruptoException;
 import modelo.juego.Campo;
 import modelo.juego.Jugador;
+import modelo.juego.Mazo;
 import modelo.juego.MazoInvalidoException;
 import modelo.juego.MazosPredefinidos;
 import modelo.juego.Partida;
 import modelo.juego.ReglaInvalidaException;
+import modelo.persistencia.RepositorioMazos;
+import modelo.persistencia.RepositorioPartidas;
 import vista.DatosVista.Configuracion;
 import vista.VistaJuego;
-import modelo.cartas.CartaDesconocidaException;
-import modelo.juego.MazoInvalidoException;
 
 /*
 Controlador.
@@ -30,6 +38,9 @@ Es el unico que modifica el modelo y funciona igual con cualquier vista.
 */
 public class ControladorJuego {
 
+    private static final Path RUTA_PARTIDA = Path.of("datos", "partidas", "partida.txt");
+    private static final Path CARPETA_MAZOS = Path.of("datos", "mazos");
+
     private static final String[] OPCIONES_TURNO = {
         "Adjuntar energia de zona",
         "Jugar carta de entrenador",
@@ -37,11 +48,15 @@ public class ControladorJuego {
         "Evolucionar Pokemon",
         "Retirar Pokemon activo",
         "Atacar",
-        "Pasar turno"
+        "Pasar turno",
+        "Guardar partida"
     };
 
     private final VistaJuego vista;
     private final List<String> menuTurno = new ArrayList<>();
+    private final List<Path> mazosArchivo = new ArrayList<>();
+    private final List<String> nombresMazos = new ArrayList<>();
+    private final List<String> descripcionesMazos = new ArrayList<>();
     private Partida partida;
 
     public ControladorJuego(VistaJuego vista) {
@@ -51,17 +66,28 @@ public class ControladorJuego {
         }
     }
 
-    //  ---------------- Flujo general ----------------
+    // ======================================================
+    //  Flujo general
+    // ======================================================
 
-    // Bucle principal del programa: configurar, jugar un duelo y repetir si quieren. 
+    /** Bucle principal del programa: configurar o continuar, jugar un duelo y repetir si quieren. */
     public void iniciar() {
         try {
             while (true) {
-                Configuracion configuracion = pedirConfiguracionValida();
                 try {
-                    jugarPartida(configuracion);
-                } catch (MazoInvalidoException | CartaDesconocidaException e) {
-                    vista.mostrarError("La partida termino por un error: " + e.getMessage());
+                    if (Files.exists(RUTA_PARTIDA) && quiereContinuar()) {
+                        cargarYContinuar();
+                    } else {
+                        jugarPartida(pedirConfiguracionValida());
+                    }
+                } catch (MazoInvalidoException | CartaDesconocidaException | ArchivoCorruptoException e) {
+                    vista.mostrarError(e.getMessage());
+                    continue;
+                } catch (NoSuchFileException e) {
+                    vista.mostrarError("No se encontro el archivo: " + e.getMessage());
+                    continue;
+                } catch (IOException e) {
+                    vista.mostrarError("No se pudo leer el archivo: " + e.getMessage());
                     continue;
                 }
                 if (!vista.preguntarOtraPartida()) {
@@ -73,15 +99,73 @@ public class ControladorJuego {
         }
     }
 
-    private Configuracion pedirConfiguracionValida() {
-        List<String> nombres = new ArrayList<>();
-        List<String> descripciones = new ArrayList<>();
-        for (int i = 0; i < MazosPredefinidos.cantidad(); i++) {
-            nombres.add(MazosPredefinidos.getNombre(i));
-            descripciones.add(MazosPredefinidos.getDescripcion(i));
+    private boolean quiereContinuar() {
+    return vista.preguntarContinuarPartida();
+    }
+
+    private void cargarYContinuar() throws IOException, ArchivoCorruptoException {
+        partida = RepositorioPartidas.cargar(RUTA_PARTIDA);
+        vista.esperarContinuar("Partida cargada. Continua el turno de " + partida.getActual().getNombre() + ".");
+        menuDelTurno();      // retoma el turno donde se guardo
+        jugarHastaElFinal(); // y sigue como siempre
+    }
+
+    private void jugarHastaElFinal() {
+        while (!partida.hayGanador()) {
+            jugarTurno();
         }
+        vista.mostrarGanador(partida.getGanador().getNombre(), partida.getMotivoVictoria());
+    }
+
+    private void guardarPartida() {
+        try {
+            RepositorioPartidas.guardar(partida, RUTA_PARTIDA);
+            vista.mostrarMensaje("Partida guardada en " + RUTA_PARTIDA + ".");
+        } catch (IOException e) {
+            vista.mostrarError("No se pudo guardar la partida: " + e.getMessage());
+        }
+    }
+
+    // ======================================================
+    //  Configuracion y mazos
+    // ======================================================
+
+    /** Arma la lista de mazos: los predefinidos y los que haya en datos/mazos. */
+    private void cargarOpcionesMazos() {
+        mazosArchivo.clear();
+        nombresMazos.clear();
+        descripcionesMazos.clear();
+
+        for (int i = 0; i < MazosPredefinidos.cantidad(); i++) {
+            nombresMazos.add(MazosPredefinidos.getNombre(i));
+            descripcionesMazos.add(MazosPredefinidos.getDescripcion(i));
+        }
+
+        if (!Files.isDirectory(CARPETA_MAZOS)) {
+            return;
+        }
+        try (DirectoryStream<Path> archivos = Files.newDirectoryStream(CARPETA_MAZOS, "*.txt")) {
+            for (Path ruta : archivos) {
+                try {
+                    Mazo mazo = RepositorioMazos.cargar(ruta);
+                    mazosArchivo.add(ruta);
+                    nombresMazos.add(mazo.getNombre());
+                    descripcionesMazos.add("Cargado desde " + ruta.getFileName());
+                } catch (IOException | ArchivoCorruptoException | MazoInvalidoException e) {
+                    vista.mostrarError("No se pudo cargar " + ruta.getFileName() + ": " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            vista.mostrarError("No se pudo leer la carpeta de mazos: " + e.getMessage());
+        }
+    }
+
+    private Configuracion pedirConfiguracionValida() {
+        cargarOpcionesMazos();
+            System.out.println("MAZOS DISPONIBLES: " + nombresMazos);
         while (true) {
-            Configuracion c = vista.pedirConfiguracion(nombres, descripciones);
+            Configuracion c = vista.pedirConfiguracion(
+                    new ArrayList<>(nombresMazos), new ArrayList<>(descripcionesMazos));
             String error = errorConfiguracion(c);
             if (error == null) {
                 return c;
@@ -95,16 +179,24 @@ public class ControladorJuego {
                 || c.nombre2() == null || c.nombre2().trim().isEmpty()) {
             return "Cada entrenador debe tener un nombre.";
         }
-        if (c.mazo1() < 0 || c.mazo1() >= MazosPredefinidos.cantidad()
-                || c.mazo2() < 0 || c.mazo2() >= MazosPredefinidos.cantidad()) {
+        if (c.mazo1() < 0 || c.mazo1() >= nombresMazos.size()
+                || c.mazo2() < 0 || c.mazo2() >= nombresMazos.size()) {
             return "Hay que elegir un mazo valido para cada entrenador.";
         }
         return null;
     }
 
-    private void jugarPartida(Configuracion c) {
-        Jugador jugador1 = new Jugador(c.nombre1().trim(), MazosPredefinidos.crear(c.mazo1()));
-        Jugador jugador2 = new Jugador(c.nombre2().trim(), MazosPredefinidos.crear(c.mazo2()));
+    /** Crea el mazo elegido: uno predefinido o uno leido de archivo. */
+    private Mazo crearMazo(int indice) throws IOException, ArchivoCorruptoException {
+        if (indice < MazosPredefinidos.cantidad()) {
+            return MazosPredefinidos.crear(indice);
+        }
+        return RepositorioMazos.cargar(mazosArchivo.get(indice - MazosPredefinidos.cantidad()));
+    }
+
+    private void jugarPartida(Configuracion c) throws IOException, ArchivoCorruptoException {
+        Jugador jugador1 = new Jugador(c.nombre1().trim(), crearMazo(c.mazo1()));
+        Jugador jugador2 = new Jugador(c.nombre2().trim(), crearMazo(c.mazo2()));
         partida = new Partida(jugador1, jugador2);
 
         mostrarMensajes(partida.repartirManosIniciales());
@@ -114,10 +206,7 @@ public class ControladorJuego {
         prepararCampo(partida.getActual(), partida.getRival());
         prepararCampo(partida.getRival(), partida.getActual());
 
-        while (!partida.hayGanador()) {
-            jugarTurno();
-        }
-        vista.mostrarGanador(partida.getGanador().getNombre(), partida.getMotivoVictoria());
+        jugarHastaElFinal();
     }
 
     // ======================================================
@@ -165,8 +254,13 @@ public class ControladorJuego {
             return; // se quedo sin cartas: el modelo ya declaro al ganador
         }
         vista.mostrarMensaje("Robaste: " + robada.getNombre());
+        menuDelTurno();
+    }
 
+    /** Menu de acciones del turno. Tambien es donde se retoma una partida cargada. */
+    private void menuDelTurno() {
         boolean turnoTerminado = false;
+
         while (!turnoTerminado && !partida.hayGanador()) {
             mostrarTablero();
             int opcion = vista.elegirOpcion("¿Que deseas hacer?", menuTurno);
@@ -192,6 +286,9 @@ public class ControladorJuego {
                         break;
                     case 6:
                         turnoTerminado = true;
+                        break;
+                    case 7:
+                        guardarPartida();
                         break;
                     default:
                         vista.mostrarMensaje("Opcion no valida.");
@@ -359,9 +456,7 @@ public class ControladorJuego {
         return elegidas;
     }
 
-    // ======================================================
-    //  Combate
-    // ======================================================
+    // ------------------ Combate ------------------
 
     /** Devuelve true si el ataque se hizo (y por lo tanto el turno termina). */
     private boolean atacar() {
@@ -403,9 +498,7 @@ public class ControladorJuego {
         vista.mostrarMensaje(partida.promoverActivo(banco.get(eleccion)));
     }
 
-    // ======================================================
-    //  Ayudas
-    // ======================================================
+    // ----------------- Ayudas -----------------
 
     /** Si hay un motivo de rechazo lo muestra y devuelve false; si no hay, devuelve true. */
     private boolean permitido(String motivoDeRechazo) {

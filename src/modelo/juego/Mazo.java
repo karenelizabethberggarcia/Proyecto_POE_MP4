@@ -37,6 +37,16 @@ public class Mazo {
         this.tiposEnergia = calcularTiposEnergia(cartas);
     }
 
+    private Mazo(String nombre, List<Carta> cartas, List<Tipo> tiposEnergia) {
+        this.nombre = nombre;
+        this.cartas = new ArrayList<>(cartas);
+        this.tiposEnergia = new ArrayList<>(tiposEnergia);
+    }
+
+    public static Mazo restaurar(String nombre, List<Carta> cartas, List<Tipo> tiposEnergia) {
+        return new Mazo(nombre, cartas, tiposEnergia);
+    }
+
     /** Devuelve la lista de problemas del mazo; si esta vacia el mazo es valido. */
     public static List<String> validar(List<Carta> cartas) {
         List<String> errores = new ArrayList<>();

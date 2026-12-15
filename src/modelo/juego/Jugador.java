@@ -1,7 +1,9 @@
 package modelo.juego;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.List;
 import java.util.Random;
 
@@ -20,7 +22,8 @@ public class Jugador {
     private final Mazo mazo;
     private final Campo campo = new Campo();
     private final List<Carta> mano = new ArrayList<>();
-    private final List<Carta> descarte = new ArrayList<>();
+    // Pila: la ultima carta descartada queda arriba (push) y es la que se ve (peek)
+    private final Deque<Carta> descarte = new ArrayDeque<>();
 
     private int puntosPremio = 0;
     private Tipo energiaZona;
@@ -59,9 +62,44 @@ public class Jugador {
     }
 
     // ---------- Mano y mazo ----------
+    /** Todo el descarte, empezando por la carta de arriba. Solo para leer. */
+    public List<Carta> getDescarte() {
+        return Collections.unmodifiableList(new ArrayList<>(descarte));
+    }
 
+    /** Cuantas cartas hay en el descarte. */
+    public int cantidadDescarte() {
+        return descarte.size();
+    }
+
+    /** La carta de arriba de la pila de descarte (la ultima que se descarto), o null si esta vacia. */
+    public Carta getUltimaDescartada() {
+        return descarte.peek();
+    }
+    public int getReduccionRetirada() {
+        return reduccionRetirada;
+    }
     public List<Carta> getMano() {
         return Collections.unmodifiableList(mano);
+    }
+
+        /** Para cargar partidas: deja al jugador como estaba al guardar. */
+    public void restaurarEstado(int puntosPremio, Tipo energiaZona, int turnosJugados,
+            boolean soporteJugado, boolean haRetirado, int reduccionRetirada,
+            List<Carta> mano, List<Carta> descarte) {
+        this.puntosPremio = puntosPremio;
+        this.energiaZona = energiaZona;
+        this.turnosJugados = turnosJugados;
+        this.soporteJugado = soporteJugado;
+        this.haRetirado = haRetirado;
+        this.reduccionRetirada = reduccionRetirada;
+        this.mano.clear();
+        this.mano.addAll(mano);
+        this.descarte.clear();
+        // El descarte llega ordenado de arriba hacia abajo: se apila de abajo hacia arriba
+        for (int i = descarte.size() - 1; i >= 0; i--) {
+            this.descarte.push(descarte.get(i));
+        }
     }
 
     public void agregarAMano(Carta carta) {
@@ -91,7 +129,9 @@ public class Jugador {
     }
 
     public void descartarMano() {
-        descarte.addAll(mano);
+        for (Carta carta : mano) {
+            descarte.push(carta);
+        }
         mano.clear();
     }
 
@@ -102,7 +142,7 @@ public class Jugador {
     }
 
     public void descartar(Carta carta) {
-        descarte.add(carta);
+        descarte.push(carta);
     }
 
     public List<Pokemon> getBasicosMano() {

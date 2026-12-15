@@ -19,7 +19,6 @@ import modelo.juego.ReglaInvalidaException;
 import vista.DatosVista.Configuracion;
 import vista.VistaJuego;
 import modelo.cartas.CartaDesconocidaException;
-import modelo.juego.MazoInvalidoException;
 
 /*
 Controlador.

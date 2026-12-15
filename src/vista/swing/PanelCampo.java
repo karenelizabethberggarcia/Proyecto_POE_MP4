@@ -34,7 +34,9 @@ public class PanelCampo extends JPanel {
         encabezado.setText(titulo + " - " + jugador.nombre()
                 + "   |   Puntos de premio: " + jugador.puntosPremio()
                 + "/" + jugador.puntosParaGanar()
-                + "   |   Cartas en el mazo: " + jugador.cartasMazo());
+                + "   |   Cartas en el mazo: " + jugador.cartasMazo()
+                + "   |   Descarte: " + jugador.cartasDescarte()
+                + (jugador.ultimaDescartada() == null ? "" : " (arriba: " + jugador.ultimaDescartada() + ")"));
 
         fila.removeAll();
         PokemonInfo activo = jugador.activo();

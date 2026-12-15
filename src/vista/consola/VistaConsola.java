@@ -116,6 +116,12 @@ public class VistaConsola implements VistaJuego {
     }
 
     @Override
+    public boolean preguntarContinuarPartida() {
+        List<String> opciones = List.of("Nueva partida", "Continuar partida guardada");
+        return elegirOpcion("Hay una partida guardada. ¿Que quieres hacer?", opciones) == 1;
+    }
+
+    @Override
     public void cerrar() {
         salida.println("Hasta la proxima!");
     }
@@ -157,6 +163,8 @@ public class VistaConsola implements VistaJuego {
             salida.println("Zona de energia: " + zona.simbolo() + " (disponible)");
         }
 
+        salida.println("Mazo: " + actual.cartasMazo() + " cartas   |   Descarte: " + actual.cartasDescarte()
+                + (actual.ultimaDescartada() == null ? "" : " (arriba: " + actual.ultimaDescartada() + ")"));
         salida.println("Tu mano (" + actual.mano().size() + " cartas):");
         for (int i = 0; i < actual.mano().size(); i++) {
             salida.println((i + 1) + ". " + actual.mano().get(i).nombre());

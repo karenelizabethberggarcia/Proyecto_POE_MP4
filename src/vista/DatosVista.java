@@ -32,7 +32,8 @@ public final class DatosVista {
 
     public record JugadorInfo(String nombre, int puntosPremio, int puntosParaGanar, int cartasMazo,
                             PokemonInfo activo, List<PokemonInfo> banco, int maxBanco,
-                            List<CartaInfo> mano, EnergiaInfo energiaZona) {
+                            List<CartaInfo> mano, EnergiaInfo energiaZona,
+                            int cartasDescarte, String ultimaDescartada) {
     
     }
 

@@ -1,7 +1,9 @@
 package modelo.juego;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,17 +16,18 @@ import modelo.cartas.Tipo;
  * Mazo de un jugador. Al crearlo se valida que cumpla las reglas del enunciado
  * (20 cartas, maximo 2 copias de cada una y al menos 6 Pokemon basicos).
  * Despues, durante la partida, va perdiendo cartas al robar.
+ *
+ * Estructura de datos: el mazo es una COLA (Deque). Siempre se roba la carta
+ * del frente y las cartas que vuelven al mazo se ponen al fondo, que es justo
+ * como funciona un mazo de cartas de verdad.
  */
 public class Mazo {
 
     public static final int TAMANO = 20;
     public static final int MAX_COPIAS = 2;
     public static final int MIN_POKEMON = 6;
-    public List<Carta> getCartas() {
-        return Collections.unmodifiableList(cartas);
-    }
     private final String nombre;
-    private final List<Carta> cartas;
+    private final Deque<Carta> cartas;
     private final List<Tipo> tiposEnergia;
 
     public Mazo(String nombre, List<Carta> cartas) {
@@ -33,8 +36,23 @@ public class Mazo {
             throw new MazoInvalidoException("Mazo invalido (" + nombre + "): " + String.join(" ", errores));
         }
         this.nombre = nombre;
-        this.cartas = new ArrayList<>(cartas);
+        this.cartas = new ArrayDeque<>(cartas);
         this.tiposEnergia = calcularTiposEnergia(cartas);
+    }
+
+    /** Cartas del mazo en orden (la primera es la que se roba), para solo leerlas. */
+    public List<Carta> getCartas() {
+        return Collections.unmodifiableList(new ArrayList<>(cartas));
+    }
+
+    private Mazo(String nombre, List<Carta> cartas, List<Tipo> tiposEnergia) {
+        this.nombre = nombre;
+        this.cartas = new ArrayDeque<>(cartas);
+        this.tiposEnergia = new ArrayList<>(tiposEnergia);
+    }
+
+    public static Mazo restaurar(String nombre, List<Carta> cartas, List<Tipo> tiposEnergia) {
+        return new Mazo(nombre, cartas, tiposEnergia);
     }
 
     /** Devuelve la lista de problemas del mazo; si esta vacia el mazo es valido. */
@@ -101,16 +119,17 @@ public class Mazo {
         return Collections.unmodifiableList(tiposEnergia);
     }
 
+    /** Una cola no se puede barajar directamente: se pasa a lista, se baraja y se vuelve a llenar. */
     public void barajar() {
-        Collections.shuffle(cartas);
+        List<Carta> temporal = new ArrayList<>(cartas);
+        Collections.shuffle(temporal);
+        cartas.clear();
+        cartas.addAll(temporal);
     }
 
-    /** Saca la carta de arriba. Devuelve null si el mazo esta vacio. */
+    /** Saca la carta del frente de la cola. Devuelve null si el mazo esta vacio. */
     public Carta robar() {
-        if (cartas.isEmpty()) {
-            return null;
-        }
-        return cartas.remove(0);
+        return cartas.pollFirst();
     }
 
     public boolean estaVacio() {
@@ -121,6 +140,7 @@ public class Mazo {
         return cartas.size();
     }
 
+    /** Las cartas que vuelven al mazo se ponen al fondo de la cola. */
     public void agregarTodas(List<Carta> nuevas) {
         cartas.addAll(nuevas);
     }
